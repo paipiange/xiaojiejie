@@ -22,7 +22,12 @@ export interface ParsedRoute {
 }
 
 export function parseRoute(pathname: string): ParsedRoute {
-  const clean = pathname.replace(/\/+$/, '') || '/';
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  let rel = pathname;
+  if (base && rel.startsWith(base)) {
+    rel = rel.slice(base.length) || '/';
+  }
+  const clean = rel.replace(/\/+$/, '') || '/';
   if (clean === '/women') return { channel: 'women' };
   if (clean === '/men') return { channel: 'men' };
   if (clean === '/all') return { channel: 'all' };

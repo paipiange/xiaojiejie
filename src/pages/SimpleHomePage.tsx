@@ -14,6 +14,7 @@ import { GachaModal } from '../components/GachaModal';
 import { COUNTRY_LIST, COUNTRY_MAP, getPrimaryCountry } from '../data/countries';
 import { computeHeatScore, formatFollowers } from '../data/filter';
 import { getCreatorRarity } from '../data/gacha';
+import { withBase } from '../data/store';
 import type { ChannelFilter, Creator, Lang } from '../types';
 
 type SimpleSort = 'followers_desc' | 'recommended' | 'followers_asc' | 'name_asc' | 'random';
@@ -172,7 +173,7 @@ export function SimpleHomePage({
       <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/92 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <img src="/favicon.svg" alt="" className="h-9 w-9 rounded-xl shadow-sm" />
+            <img src={withBase('favicon.svg')} alt="" className="h-9 w-9 rounded-xl shadow-sm" />
             <div className="leading-tight">
               <div className="flex items-center gap-2">
                 <span className="text-base font-extrabold tracking-tight text-slate-900">
@@ -413,7 +414,7 @@ export function SimpleHomePage({
                     >
                       {creator.coverUrl && (
                         <img
-                          src={creator.coverUrl}
+                          src={withBase(creator.coverUrl)}
                           alt=""
                           loading="lazy"
                           onError={(e) => {
@@ -459,11 +460,11 @@ export function SimpleHomePage({
                     <div className="flex flex-1 flex-col bg-white p-3">
                       <div className="-mt-8 mb-2 flex items-end justify-between gap-2">
                         <img
-                          src={creator.avatarUrl || '/fallback-avatar.svg'}
+                          src={withBase(creator.avatarUrl || 'fallback-avatar.svg')}
                           alt={creator.name}
                           loading="lazy"
                           onError={(e) => {
-                            e.currentTarget.src = '/fallback-avatar.svg';
+                            e.currentTarget.src = withBase('fallback-avatar.svg');
                           }}
                           className="relative z-10 h-13 w-13 rounded-2xl border-2 border-white bg-slate-100 object-cover shadow-md"
                         />

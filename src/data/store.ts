@@ -1,31 +1,18 @@
-import type { Creator, DatasetMeta, HistoryResponse, RuntimeConfig } from '../types';
+import type { Creator, DatasetMeta } from '../types';
 
-export async function fetchRuntimeConfig(): Promise<RuntimeConfig> {
-  const fallback: RuntimeConfig = {
-    appName: '全球小姐姐 · Global Sisters',
-    defaultChannel: 'women',
-    historyMode: 'auto',
-    mediaBaseOverride: '',
-  };
+const BASE = import.meta.env.BASE_URL || '/';
 
-  for (const url of ['/api/config', '/runtime-config.json']) {
-    try {
-      const res = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (!res.ok) continue;
-      const ct = res.headers.get('content-type') || '';
-      if (!ct.includes('application/json')) continue;
-      const json = (await res.json()) as Partial<RuntimeConfig>;
-      return { ...fallback, ...json };
-    } catch {
-      // try next
-    }
-  }
-  return fallback;
+export function withBase(assetPath: string): string {
+  if (!assetPath) return '';
+  if (/^https?:\/\//i.test(assetPath)) return assetPath;
+  const normalizedBase = BASE.endsWith('/') ? BASE : `${BASE}/`;
+  if (assetPath.startsWith(normalizedBase)) return assetPath;
+  return `${normalizedBase}${assetPath.replace(/^\/+/, '')}`;
 }
 
 export async function fetchMeta(): Promise<DatasetMeta | null> {
   try {
-    const res = await fetch('/data/meta.json');
+    const res = await fetch(withBase('data/meta.json'));
     if (!res.ok) return null;
     return (await res.json()) as DatasetMeta;
   } catch {
@@ -35,7 +22,7 @@ export async function fetchMeta(): Promise<DatasetMeta | null> {
 
 export async function fetchHeadSlice(): Promise<Creator[]> {
   try {
-    const res = await fetch('/data/head.json');
+    const res = await fetch(withBase('data/head.json'));
     if (!res.ok) return [];
     const data = await res.json();
     return Array.isArray(data) ? (data as Creator[]) : [];
@@ -46,8 +33,8 @@ export async function fetchHeadSlice(): Promise<Creator[]> {
 
 export async function fetchFullDatasets(): Promise<Creator[]> {
   const [womenRes, menRes] = await Promise.all([
-    fetch('/data/women.json').catch(() => null),
-    fetch('/data/men.json').catch(() => null),
+    fetch(withBase('data/women.json')).catch(() => null),
+    fetch(withBase('data/men.json')).catch(() => null),
   ]);
 
   const list: Creator[] = [];
@@ -60,33 +47,4 @@ export async function fetchFullDatasets(): Promise<Creator[]> {
     if (Array.isArray(men)) list.push(...(men as Creator[]));
   }
   return list;
-}
-
-export async function fetchCreatorHistory(creator: Creator): Promise<HistoryResponse> {
-  const params = new URLSearchParams({
-    id: creator.id,
-    screen_name: creator.screenName,
-    channel: creator.channel,
-  });
-  try {
-    const res = await fetch(`/api/history?${params.toString()}`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) {
-      return { success: false, mode: 'fallback', data: [] };
-    }
-    const ct = res.headers.get('content-type') || '';
-    if (!ct.includes('application/json')) {
-      return { success: false, mode: 'fallback', data: [] };
-    }
-    const json = (await res.json()) as HistoryResponse;
-    return {
-      success: Boolean(json.success),
-      mode: json.mode || 'kv',
-      message: json.message,
-      data: Array.isArray(json.data) ? json.data : [],
-    };
-  } catch {
-    return { success: false, mode: 'fallback', data: [] };
-  }
 }

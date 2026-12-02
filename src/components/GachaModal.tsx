@@ -13,6 +13,7 @@ import {
 import { getPrimaryCountry } from '../data/countries';
 import { formatFollowers } from '../data/filter';
 import { drawCreators, type GachaBatchResult, type GachaItem, type GachaRarity } from '../data/gacha';
+import { withBase } from '../data/store';
 import type { Creator, Lang } from '../types';
 
 interface GachaModalProps {
@@ -279,10 +280,10 @@ export function GachaModal({
                 <div className="relative h-28 w-28 overflow-hidden rounded-3xl border-4 border-white bg-slate-100 shadow-xl">
                   {reelCreator && (
                     <img
-                      src={reelCreator.avatarUrl || '/fallback-avatar.svg'}
+                      src={withBase(reelCreator.avatarUrl || 'fallback-avatar.svg')}
                       alt=""
                       onError={(e) => {
-                        e.currentTarget.src = '/fallback-avatar.svg';
+                        e.currentTarget.src = withBase('fallback-avatar.svg');
                       }}
                       className="h-full w-full object-cover scale-105"
                     />
@@ -497,7 +498,7 @@ function GachaFlipCard({
             />
             {creator.coverUrl && (
               <img
-                src={creator.coverUrl}
+                src={withBase(creator.coverUrl)}
                 alt=""
                 loading="lazy"
                 onError={(e) => {
@@ -545,10 +546,10 @@ function GachaFlipCard({
           <div className="flex flex-1 flex-col bg-white px-3 pb-3">
             <div className="-mt-7 mb-2 flex items-end justify-between">
               <img
-                src={creator.avatarUrl || '/fallback-avatar.svg'}
+                src={withBase(creator.avatarUrl || 'fallback-avatar.svg')}
                 alt={creator.name}
                 onError={(e) => {
-                  e.currentTarget.src = '/fallback-avatar.svg';
+                  e.currentTarget.src = withBase('fallback-avatar.svg');
                 }}
                 className={`relative z-10 rounded-xl border-2 border-white bg-slate-100 object-cover shadow-md ${
                   isSingle ? 'h-16 w-16' : 'h-12 w-12'

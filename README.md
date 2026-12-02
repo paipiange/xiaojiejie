@@ -1,6 +1,9 @@
 # 全球小姐姐 · Global Sisters (`xiaojiejie`)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Deploy to GitHub Pages](https://github.com/paipiange/xiaojiejie/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/paipiange/xiaojiejie/actions/workflows/deploy-pages.yml)
+
+**在线体验**：https://paipiange.github.io/xiaojiejie/
 
 极简纯白风格的全球 X 创作者画廊与十连抽前端应用（React 19 + Vite 6 + TypeScript + Tailwind CSS v4）。
 
