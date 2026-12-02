@@ -66,7 +66,7 @@ export const LANG_OPTIONS: ReadonlyArray<{ code: Lang; label: string }> = [
 export const UI_I18N: Record<Lang, UiCopy> = {
   zh: {
     htmlLang: 'zh-CN',
-    pageTitle: '全球小姐姐 · Global Sisters',
+    pageTitle: '拍片哥 · 全球小姐姐 · Global Sisters',
     brandTitle: '全球小姐姐',
     indexedCount: (n) => `${n.toLocaleString()} 位在库`,
     clickHint: '点击任意卡片直达 X 主页',
@@ -120,7 +120,7 @@ export const UI_I18N: Record<Lang, UiCopy> = {
   },
   en: {
     htmlLang: 'en',
-    pageTitle: 'Global Sisters · Curated X Gallery',
+    pageTitle: '拍片哥 · Global Sisters · Curated X Gallery',
     brandTitle: 'Global Sisters',
     indexedCount: (n) => `${n.toLocaleString()} creators`,
     clickHint: 'Click any card to open X',
@@ -174,7 +174,7 @@ export const UI_I18N: Record<Lang, UiCopy> = {
   },
   ko: {
     htmlLang: 'ko',
-    pageTitle: '글로벌 시스터즈 · Global Sisters',
+    pageTitle: '拍片哥 · 글로벌 시스터즈 · Global Sisters',
     brandTitle: '글로벌 시스터즈',
     indexedCount: (n) => `${n.toLocaleString()}명 수록`,
     clickHint: '카드를 클릭하면 X 프로필로 이동합니다',
@@ -228,7 +228,7 @@ export const UI_I18N: Record<Lang, UiCopy> = {
   },
   ja: {
     htmlLang: 'ja',
-    pageTitle: 'グローバル・シスターズ · Global Sisters',
+    pageTitle: '拍片哥 · グローバル・シスターズ · Global Sisters',
     brandTitle: 'グローバル・シスターズ',
     indexedCount: (n) => `${n.toLocaleString()} 名収録`,
     clickHint: 'カードをクリックして X へ直接移動',
@@ -282,7 +282,7 @@ export const UI_I18N: Record<Lang, UiCopy> = {
   },
   vi: {
     htmlLang: 'vi',
-    pageTitle: 'Global Sisters · Thư viện nhà sáng tạo X',
+    pageTitle: '拍片哥 · Global Sisters · Thư viện nhà sáng tạo X',
     brandTitle: 'Global Sisters',
     indexedCount: (n) => `${n.toLocaleString()} hồ sơ`,
     clickHint: 'Nhấn thẻ bất kỳ để mở trang X',

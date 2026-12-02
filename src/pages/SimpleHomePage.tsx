@@ -183,6 +183,15 @@ export function SimpleHomePage({
             <img src={withBase('favicon.svg')} alt="" className="h-9 w-9 shrink-0 rounded-xl shadow-sm" />
             <div className="leading-tight min-w-0">
               <div className="flex items-center gap-2">
+                <a
+                  href="https://github.com/paipiange"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="拍片哥 · GitHub"
+                  className="shrink-0 rounded-lg bg-gradient-to-r from-sky-600 to-indigo-600 px-2 py-0.5 text-xs font-extrabold tracking-wide text-white shadow-xs hover:brightness-110 transition-all no-underline"
+                >
+                  拍片哥
+                </a>
                 <span className="truncate text-base font-extrabold tracking-tight text-slate-900">
                   {t.brandTitle}
                 </span>
@@ -191,7 +200,7 @@ export function SimpleHomePage({
                 </span>
               </div>
               <div className="font-mono-code text-[10px] tracking-widest text-slate-400">
-                GLOBAL SISTERS · {t.indexedCount(sortedList.length)}
+                PAIPIANGE · GLOBAL SISTERS · {t.indexedCount(sortedList.length)}
               </div>
             </div>
           </div>
