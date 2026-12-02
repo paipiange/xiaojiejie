@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+  --accent: #0284c7;
+  --accent-2: #ec4899;
+  --accent-soft: rgba(2, 132, 199, 0.1);
+  --gold: #d97706;
+  --danger: #e11d48;
+  --success: #059669;
+  --shadow-card: 0 6px 20px -10px rgba(15, 23, 42, 0.12);
+}
+
+html[data-channel="women"] {
+  --accent: #0284c7;
+  --accent-2: #ec4899;
+  --accent-soft: rgba(2, 132, 199, 0.1);
+}
+
+html[data-channel="men"] {
+  --accent: #7c3aed;
+  --accent-2: #e11d48;
+  --accent-soft: rgba(124, 58, 237, 0.1);
+}
+
+select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.surface-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+}
+
+.surface-elevated {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* === Gacha / 10-Pull Lottery Animations (White Theme) === */
+.gacha-perspective {
+  perspective: 1100px;
+}
+
+.gacha-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.64s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.gacha-card-inner.is-revealed {
+  transform: rotateY(180deg);
+}
+
+.gacha-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.gacha-face-front {
+  transform: rotateY(180deg);
+}
+
+@keyframes gachaSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gachaSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes gachaBeamPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes gachaPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gachaShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+@keyframes gachaSsrAura {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 24px -4px rgba(245, 158, 11, 0.35),
+      0 0 0 2px rgba(251, 191, 36, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 12px 32px -2px rgba(245, 158, 11, 0.55),
+      0 0 0 4px rgba(251, 191, 36, 0.4);
+  }
+}
+
+@keyframes gachaChargeBar {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-gacha-spin {
+  animation: gachaSpinSlow 5s linear infinite;
+}
+
+.animate-gacha-spin-rev {
+  animation: gachaSpinReverse 3.2s linear infinite;
+}
+
+.animate-gacha-beam {
+  animation: gachaBeamPulse 1.1s ease-in-out infinite;
+}
+
+.animate-gacha-pop {
+  animation: gachaPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-gacha-ssr {
+  animation: gachaSsrAura 1.9s ease-in-out infinite;
+}
+
+.gacha-shimmer-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: gachaShimmer 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.animate-gacha-charge {
+  animation: gachaChargeBar 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

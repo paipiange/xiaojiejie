@@ -1,0 +1,17 @@
+{
+  "name": "全球小姐姐 · Global Sisters",
+  "short_name": "全球小姐姐",
+  "description": "覆盖 30+ 国家与地区的 X 创作者精选画廊与时光归档库",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
