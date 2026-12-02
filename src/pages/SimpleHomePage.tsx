@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Dices,
   ExternalLink,
+  Globe,
   Globe2,
   Heart,
   Shuffle,
@@ -14,6 +15,7 @@ import { GachaModal } from '../components/GachaModal';
 import { COUNTRY_LIST, COUNTRY_MAP, getPrimaryCountry } from '../data/countries';
 import { computeHeatScore, formatFollowers } from '../data/filter';
 import { getCreatorRarity } from '../data/gacha';
+import { LANG_OPTIONS, UI_I18N } from '../data/i18n';
 import { withBase } from '../data/store';
 import type { ChannelFilter, Creator, Lang } from '../types';
 
@@ -26,6 +28,7 @@ interface SimpleHomePageProps {
   creators: Creator[];
   fullLoaded: boolean;
   lang: Lang;
+  onLangChange: (lang: Lang) => void;
   isFavorite: (uid: string) => boolean;
   onToggleFavorite: (uid: string) => void;
   initialChannel?: ChannelFilter;
@@ -41,11 +44,14 @@ export function SimpleHomePage({
   creators,
   fullLoaded,
   lang,
+  onLangChange,
   isFavorite,
   onToggleFavorite,
   initialChannel = 'women',
   onNotify,
 }: SimpleHomePageProps) {
+  const t = UI_I18N[lang];
+
   // Default: Korean women creators (韩国小姐姐)
   const [channel, setChannel] = useState<ChannelFilter>(initialChannel);
   const [country, setCountry] = useState<string>('kr');
@@ -101,15 +107,15 @@ export function SimpleHomePage({
         arr.sort((a, b) => computeHeatScore(b) - computeHeatScore(a));
         break;
       case 'name_asc':
-        arr.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+        arr.sort((a, b) => a.name.localeCompare(b.name, t.htmlLang));
         break;
       case 'random': {
         let s = shuffleSeed * 2654435761;
         const nextRand = () => {
           s = (s + 0x6d2b79f5) | 0;
-          let t = Math.imul(s ^ (s >>> 15), 1 | s);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          let x = Math.imul(s ^ (s >>> 15), 1 | s);
+          x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+          return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
         };
         for (let i = arr.length - 1; i > 0; i--) {
           const j = Math.floor(nextRand() * (i + 1));
@@ -121,7 +127,7 @@ export function SimpleHomePage({
       }
     }
     return arr;
-  }, [filteredPool, sort, shuffleSeed]);
+  }, [filteredPool, sort, shuffleSeed, t.htmlLang]);
 
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
@@ -138,31 +144,32 @@ export function SimpleHomePage({
         const hasMatch = nextGenderPool.some((c) => matchesCountry(c, country));
         if (!hasMatch) {
           setCountry('all');
-          onNotify('该国家暂无此频道收录，已自动切至全部国家');
+          onNotify(t.autoFallbackAllCountries);
         }
       }
     },
-    [activeCreators, country, fullLoaded, onNotify],
+    [activeCreators, country, fullLoaded, onNotify, t.autoFallbackAllCountries],
   );
 
   const openGacha = useCallback(
     (count: 1 | 10) => {
       if (filteredPool.length === 0) {
-        onNotify('当前筛选奖池暂无创作者，请切换国家或频道');
+        onNotify(t.emptyGachaPoolToast);
         return;
       }
       setGachaCount(count);
       setGachaKey((k) => k + 1);
       setGachaOpen(true);
     },
-    [filteredPool.length, onNotify],
+    [filteredPool.length, onNotify, t.emptyGachaPoolToast],
   );
 
   const currentCountryMeta = country !== 'all' ? COUNTRY_MAP.get(country) : null;
-  const genderText = channel === 'women' ? '小姐姐' : channel === 'men' ? '小哥哥' : '全部创作者';
+  const genderText =
+    channel === 'women' ? t.genderWomen : channel === 'men' ? t.genderMen : t.genderAllText;
   const poolLabel = currentCountryMeta
     ? `${currentCountryMeta.flag} ${currentCountryMeta.names[lang]} · ${genderText}`
-    : `🌐 全部国家 · ${genderText}`;
+    : `🌐 ${t.allCountries} · ${genderText}`;
 
   const displayed = sortedList.slice(0, visibleLimit);
   const remaining = Math.max(0, sortedList.length - displayed.length);
@@ -172,43 +179,57 @@ export function SimpleHomePage({
       {/* Ultra-Clean White Sticky Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/92 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <img src={withBase('favicon.svg')} alt="" className="h-9 w-9 rounded-xl shadow-sm" />
-            <div className="leading-tight">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src={withBase('favicon.svg')} alt="" className="h-9 w-9 shrink-0 rounded-xl shadow-sm" />
+            <div className="leading-tight min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-base font-extrabold tracking-tight text-slate-900">
-                  全球小姐姐
+                <span className="truncate text-base font-extrabold tracking-tight text-slate-900">
+                  {t.brandTitle}
                 </span>
-                <span className="hidden sm:inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
+                <span className="hidden sm:inline-flex shrink-0 items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
                   {poolLabel}
                 </span>
               </div>
               <div className="font-mono-code text-[10px] tracking-widest text-slate-400">
-                GLOBAL SISTERS · {sortedList.length.toLocaleString()} 位在库
+                GLOBAL SISTERS · {t.indexedCount(sortedList.length)}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] text-slate-400 hidden md:inline">
-              点击任意卡片直达 X 主页
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-[11px] text-slate-400 hidden lg:inline mr-1">
+              {t.clickHint}
             </span>
+
+            {/* 5-Language Switcher */}
+            <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5">
+              <Globe className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+              <select
+                aria-label="Language"
+                value={lang}
+                onChange={(e) => onLangChange(e.target.value as Lang)}
+                className="bg-transparent text-xs font-bold text-slate-700 outline-none cursor-pointer"
+              >
+                {LANG_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <a
               href="https://github.com/paipiange/xiaojiejie"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub 开源仓库"
-              title="前往 GitHub 开源仓库"
+              aria-label="GitHub"
+              title="https://github.com/paipiange/xiaojiejie"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 transition-colors no-underline"
             >
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                className="h-4 w-4 fill-current"
-              >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current">
                 <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
               </svg>
-              <span>GitHub</span>
+              <span className="hidden sm:inline">{t.githubLabel}</span>
             </a>
           </div>
         </div>
@@ -221,14 +242,14 @@ export function SimpleHomePage({
             {/* 1. Gender Switcher */}
             <div
               role="group"
-              aria-label="选择性别频道"
+              aria-label="Channel"
               className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50/70 p-1"
             >
               {(
                 [
-                  { key: 'women', label: '小姐姐' },
-                  { key: 'men', label: '小哥哥' },
-                  { key: 'all', label: '全部' },
+                  { key: 'women', label: t.genderWomen },
+                  { key: 'men', label: t.genderMen },
+                  { key: 'all', label: t.genderAll },
                 ] as const
               ).map((opt) => {
                 const active = channel === opt.key;
@@ -259,12 +280,14 @@ export function SimpleHomePage({
             <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2">
               <Globe2 className="h-4 w-4 text-sky-600 shrink-0" />
               <select
-                aria-label="选择国家或地区"
+                aria-label="Country"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
                 className="bg-transparent text-xs font-bold text-slate-900 outline-none cursor-pointer pr-1"
               >
-                <option value="all">🌐 全部国家 ({genderPool.length})</option>
+                <option value="all">
+                  🌐 {t.allCountries} ({genderPool.length})
+                </option>
                 {countryOptions.map((c) => (
                   <option key={c.code} value={c.code}>
                     {c.flag} {c.names[lang]} ({c.count})
@@ -277,7 +300,7 @@ export function SimpleHomePage({
             <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2">
               <ArrowDownWideNarrow className="h-4 w-4 text-slate-400 shrink-0" />
               <select
-                aria-label="排序方式"
+                aria-label="Sort"
                 value={sort}
                 onChange={(e) => {
                   const next = e.target.value as SimpleSort;
@@ -286,17 +309,17 @@ export function SimpleHomePage({
                 }}
                 className="bg-transparent text-xs font-semibold text-slate-900 outline-none cursor-pointer"
               >
-                <option value="followers_desc">粉丝从高到低</option>
-                <option value="recommended">综合推荐</option>
-                <option value="followers_asc">粉丝从低到高</option>
-                <option value="name_asc">名称 (A → Z)</option>
-                <option value="random">随机洗牌</option>
+                <option value="followers_desc">{t.sortFollowersDesc}</option>
+                <option value="recommended">{t.sortRecommended}</option>
+                <option value="followers_asc">{t.sortFollowersAsc}</option>
+                <option value="name_asc">{t.sortNameAsc}</option>
+                <option value="random">{t.sortRandom}</option>
               </select>
               {sort === 'random' && (
                 <button
                   type="button"
                   onClick={() => setShuffleSeed((s) => s + 1)}
-                  title="重新洗牌"
+                  title={t.reshuffleTitle}
                   className="ml-1 rounded-md p-0.5 text-sky-600 hover:bg-sky-50 cursor-pointer"
                 >
                   <Shuffle className="h-3.5 w-3.5" />
@@ -312,7 +335,7 @@ export function SimpleHomePage({
                 className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-bold text-sky-700 hover:bg-sky-100 transition-all cursor-pointer"
               >
                 <Dices className="h-4 w-4" />
-                <span>随机单抽</span>
+                <span>{t.gachaSingleBtn}</span>
               </button>
 
               <button
@@ -321,7 +344,7 @@ export function SimpleHomePage({
                 className="gacha-shimmer-layer relative overflow-hidden inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600 px-5 py-2 text-xs font-extrabold text-white shadow-[0_8px_22px_-4px_rgba(236,72,153,0.42)] hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
-                <span>十连抽</span>
+                <span>{t.gachaTenBtn}</span>
               </button>
             </div>
           </div>
@@ -359,7 +382,7 @@ export function SimpleHomePage({
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
               }`}
             >
-              <span>🌐 全部国家</span>
+              <span>🌐 {t.allCountries}</span>
               <span className="font-mono-code text-[10px] opacity-70">{genderPool.length}</span>
             </button>
           </div>
@@ -377,13 +400,13 @@ export function SimpleHomePage({
           </div>
         ) : displayed.length === 0 ? (
           <div className="surface-card flex flex-col items-center justify-center rounded-2xl px-6 py-16 text-center">
-            <p className="text-base font-bold text-slate-900">当前国家与频道暂无匹配创作者</p>
+            <p className="text-base font-bold text-slate-900">{t.emptyPool}</p>
             <button
               type="button"
               onClick={() => setCountry('all')}
               className="mt-4 rounded-xl bg-sky-50 px-4 py-2 text-xs font-bold text-sky-700 cursor-pointer"
             >
-              查看全部国家
+              {t.viewAllCountries}
             </button>
           </div>
         ) : (
@@ -402,7 +425,6 @@ export function SimpleHomePage({
                     rel="noopener noreferrer"
                     className="surface-card group flex flex-col overflow-hidden rounded-2xl no-underline transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                   >
-                    {/* Cover */}
                     <div
                       className="relative h-24 w-full overflow-hidden"
                       style={{
@@ -445,7 +467,7 @@ export function SimpleHomePage({
                           e.stopPropagation();
                           onToggleFavorite(creator.uid);
                         }}
-                        aria-label={fav ? '取消喜欢' : '加入喜欢'}
+                        aria-label={fav ? t.favRemove : t.favAdd}
                         className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
                           fav
                             ? 'border-pink-400 bg-pink-500 text-white'
@@ -456,7 +478,6 @@ export function SimpleHomePage({
                       </button>
                     </div>
 
-                    {/* Body */}
                     <div className="flex flex-1 flex-col bg-white p-3">
                       <div className="-mt-8 mb-2 flex items-end justify-between gap-2">
                         <img
@@ -494,9 +515,9 @@ export function SimpleHomePage({
                       )}
 
                       <div className="mt-auto flex items-center justify-between pt-2.5 text-[10px] text-slate-500">
-                        <span>{creator.channel === 'women' ? '小姐姐' : '小哥哥'}</span>
+                        <span>{creator.channel === 'women' ? t.genderWomen : t.genderMen}</span>
                         <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-600 group-hover:border-sky-300 group-hover:bg-sky-50">
-                          <span>直达 X</span>
+                          <span>{t.openX}</span>
                           <ExternalLink className="h-2.5 w-2.5" />
                         </span>
                       </div>
@@ -513,7 +534,7 @@ export function SimpleHomePage({
                   onClick={() => setVisibleLimit((v) => v + PAGE_SIZE)}
                   className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-xs font-bold text-slate-700 hover:border-sky-400 hover:text-sky-600 transition-colors cursor-pointer"
                 >
-                  加载更多（剩余 {remaining.toLocaleString()} 位）
+                  {t.loadMore(remaining)}
                 </button>
               </div>
             )}

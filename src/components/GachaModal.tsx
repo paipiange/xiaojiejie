@@ -13,6 +13,7 @@ import {
 import { getPrimaryCountry } from '../data/countries';
 import { formatFollowers } from '../data/filter';
 import { drawCreators, type GachaBatchResult, type GachaItem, type GachaRarity } from '../data/gacha';
+import { UI_I18N } from '../data/i18n';
 import { withBase } from '../data/store';
 import type { Creator, Lang } from '../types';
 
@@ -39,7 +40,6 @@ const RARITY_STYLES: Record<
     beam: string;
     backBg: string;
     signalCls: string;
-    signal: string;
   }
 > = {
   SSR: {
@@ -49,7 +49,6 @@ const RARITY_STYLES: Record<
     beam: 'radial-gradient(circle, rgba(251,191,36,0.38) 0%, rgba(245,158,11,0.12) 42%, transparent 72%)',
     backBg: 'bg-gradient-to-b from-amber-50 via-white to-orange-50',
     signalCls: 'border-amber-300 bg-amber-50 text-amber-800',
-    signal: '⚡ 检测到 SSR 璀璨金光！',
   },
   SR: {
     badgeBg: 'bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white',
@@ -58,7 +57,6 @@ const RARITY_STYLES: Record<
     beam: 'radial-gradient(circle, rgba(192,132,252,0.34) 0%, rgba(168,85,247,0.1) 42%, transparent 72%)',
     backBg: 'bg-gradient-to-b from-purple-50 via-white to-fuchsia-50',
     signalCls: 'border-purple-300 bg-purple-50 text-purple-800',
-    signal: '✦ 紫芒能量共振中…',
   },
   R: {
     badgeBg: 'bg-gradient-to-r from-sky-500 to-cyan-400 text-white',
@@ -67,7 +65,6 @@ const RARITY_STYLES: Record<
     beam: 'radial-gradient(circle, rgba(56,189,248,0.3) 0%, rgba(14,165,233,0.08) 42%, transparent 72%)',
     backBg: 'bg-gradient-to-b from-sky-50 via-white to-cyan-50',
     signalCls: 'border-sky-200 bg-sky-50 text-sky-800',
-    signal: '✦ 正在连接全球奖池…',
   },
 };
 
@@ -82,6 +79,7 @@ export function GachaModal({
   onToggleFavorite,
   onClose,
 }: GachaModalProps) {
+  const t = UI_I18N[lang];
   const [drawCount, setDrawCount] = useState<1 | 10>(initialCount);
   const [batch, setBatch] = useState<GachaBatchResult | null>(null);
   const [phase, setPhase] = useState<Phase>('charging');
@@ -121,13 +119,11 @@ export function GachaModal({
         sr: prev.sr + result.counts.SR,
       }));
 
-      // Fast avatar slot reel during charging phase
       const reelTimer = window.setInterval(() => {
         setReelIndex(Math.floor(Math.random() * pool.length));
       }, 65);
       timersRef.current.push(reelTimer);
 
-      // Move to 3D staggered card reveal after 1150ms
       const chargeDone = window.setTimeout(() => {
         window.clearInterval(reelTimer);
         setPhase('revealing');
@@ -190,6 +186,12 @@ export function GachaModal({
   if (!open || !batch) return null;
 
   const topStyle = RARITY_STYLES[batch.topRarity];
+  const topSignal =
+    batch.topRarity === 'SSR'
+      ? t.gachaSignalSsr
+      : batch.topRarity === 'SR'
+        ? t.gachaSignalSr
+        : t.gachaSignalR;
   const isSingle = batch.items.length === 1;
 
   return (
@@ -197,7 +199,7 @@ export function GachaModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
-      aria-label="随机抽奖结果"
+      aria-label={drawCount === 10 ? t.gachaTitleTen : t.gachaTitleSingle}
     >
       {/* Pure White Frosted Backdrop */}
       <div
@@ -225,15 +227,14 @@ export function GachaModal({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
-                  {drawCount === 10 ? '十连星愿抽奖' : '单抽星愿召唤'}
+                  {drawCount === 10 ? t.gachaTitleTen : t.gachaTitleSingle}
                 </h2>
                 <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
-                  奖池：{poolLabel}（{pool.length} 位）
+                  {t.gachaPoolLabel(poolLabel, pool.length)}
                 </span>
               </div>
               <p className="font-mono-code text-[11px] text-slate-500">
-                本次会话累计 {sessionStats.pulls} 抽 · SSR 金卡 ×{sessionStats.ssr} · SR 紫卡 ×
-                {sessionStats.sr}
+                {t.gachaSessionStats(sessionStats.pulls, sessionStats.ssr, sessionStats.sr)}
               </p>
             </div>
           </div>
@@ -246,13 +247,13 @@ export function GachaModal({
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <FastForward className="h-3.5 w-3.5" />
-                <span>{phase === 'charging' ? '跳过动画' : '全部翻开'}</span>
+                <span>{phase === 'charging' ? t.gachaSkip : t.gachaRevealAll}</span>
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              aria-label="关闭抽奖弹窗"
+              aria-label={t.gachaClose}
               className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -265,18 +266,15 @@ export function GachaModal({
           {phase === 'charging' ? (
             <div className="flex min-h-[380px] flex-col items-center justify-center text-center">
               <div className="relative flex h-52 w-52 items-center justify-center">
-                {/* Outer Pastel Energy Aura */}
                 <div
                   className="animate-gacha-beam absolute -inset-12 rounded-full blur-2xl"
                   style={{ background: topStyle.beam }}
                 />
-                {/* Rotating Rings */}
                 <div
                   className={`animate-gacha-spin absolute inset-0 rounded-full border-2 border-dashed ${topStyle.border} opacity-90`}
                 />
                 <div className="animate-gacha-spin-rev absolute inset-3 rounded-full border border-slate-200" />
 
-                {/* Rapid Slot Reel Avatar */}
                 <div className="relative h-28 w-28 overflow-hidden rounded-3xl border-4 border-white bg-slate-100 shadow-xl">
                   {reelCreator && (
                     <img
@@ -296,16 +294,15 @@ export function GachaModal({
                   className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-extrabold tracking-wide ${topStyle.signalCls}`}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>{topStyle.signal}</span>
+                  <span>{topSignal}</span>
                 </div>
                 {reelCreator && (
                   <p className="font-mono-code text-xs text-slate-500">
-                    正在锁定：@{reelCreator.screenName}
+                    {t.gachaLocking(reelCreator.screenName)}
                   </p>
                 )}
               </div>
 
-              {/* Energy Charge Bar */}
               <div className="mt-5 h-2 w-64 overflow-hidden rounded-full bg-slate-100">
                 <div
                   key={runId}
@@ -321,8 +318,8 @@ export function GachaModal({
             </div>
           ) : batch.items.length === 0 ? (
             <div className="flex min-h-[280px] flex-col items-center justify-center text-center text-slate-600">
-              <p className="text-base font-bold text-slate-900">当前筛选奖池暂无可抽取的创作者</p>
-              <p className="mt-1 text-xs text-slate-500">请先切换国家或放宽男女筛选条件后再试。</p>
+              <p className="text-base font-bold text-slate-900">{t.gachaEmptyTitle}</p>
+              <p className="mt-1 text-xs text-slate-500">{t.gachaEmptyHint}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -330,25 +327,25 @@ export function GachaModal({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-extrabold text-slate-900">
-                    本次抽出 {batch.items.length} 位创作者
+                    {t.gachaDrawnCount(batch.items.length)}
                   </span>
                   {batch.counts.SSR > 0 && (
                     <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-extrabold text-amber-700">
-                      ✨ SSR 金卡 ×{batch.counts.SSR}
+                      ✨ {t.gachaBadgeSsr} ×{batch.counts.SSR}
                     </span>
                   )}
                   {batch.counts.SR > 0 && (
                     <span className="rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 font-bold text-purple-700">
-                      SR 紫卡 ×{batch.counts.SR}
+                      {t.gachaBadgeSr} ×{batch.counts.SR}
                     </span>
                   )}
                   {batch.counts.R > 0 && (
                     <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 font-semibold text-sky-700">
-                      R 蓝卡 ×{batch.counts.R}
+                      {t.gachaBadgeR} ×{batch.counts.R}
                     </span>
                   )}
                 </div>
-                <span className="text-[11px] text-slate-500">点击任意卡片直达 X 主页</span>
+                <span className="text-[11px] text-slate-500">{t.gachaClickHint}</span>
               </div>
 
               {/* 10-Pull Grid or Single Hero Card */}
@@ -386,9 +383,10 @@ export function GachaModal({
         {/* Bottom Action Footer */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-3.5">
           <div className="text-[11px] text-slate-500">
-            稀有度规则：<span className="font-bold text-amber-600">SSR</span> ≥50万粉 ·{' '}
-            <span className="font-bold text-purple-600">SR</span> ≥10万粉 ·{' '}
-            <span className="font-bold text-sky-600">R</span> 精选活跃
+            {t.gachaRulePrefix}
+            <span className="font-bold text-amber-600">SSR</span> {t.gachaRuleSsr} ·{' '}
+            <span className="font-bold text-purple-600">SR</span> {t.gachaRuleSr} ·{' '}
+            <span className="font-bold text-sky-600">R</span> {t.gachaRuleR}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 ml-auto">
@@ -399,7 +397,7 @@ export function GachaModal({
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors cursor-pointer"
             >
               <Dices className="h-3.5 w-3.5 text-sky-500" />
-              <span>单抽一次</span>
+              <span>{t.gachaAgainSingle}</span>
             </button>
             <button
               type="button"
@@ -408,7 +406,7 @@ export function GachaModal({
               className="gacha-shimmer-layer relative overflow-hidden inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600 px-5 py-2 text-xs font-extrabold text-white shadow-[0_8px_22px_-4px_rgba(236,72,153,0.42)] hover:brightness-110 disabled:opacity-40 transition-all cursor-pointer"
             >
               <RotateCw className="h-3.5 w-3.5" />
-              <span>再来十连抽</span>
+              <span>{t.gachaAgainTen}</span>
             </button>
           </div>
         </div>
@@ -436,6 +434,7 @@ function GachaFlipCard({
   onRevealNow: () => void;
   onToggleFavorite: (uid: string) => void;
 }) {
+  const t = UI_I18N[lang];
   const { creator, rarity } = item;
   const style = RARITY_STYLES[rarity];
   const country = getPrimaryCountry(creator.tags, creator.country);
@@ -471,7 +470,7 @@ function GachaFlipCard({
           <span className="relative mt-3 font-mono-code text-[11px] font-bold tracking-widest text-slate-700">
             GLOBAL SISTERS
           </span>
-          <span className="relative mt-1 text-[10px] text-slate-500">点击提前翻牌</span>
+          <span className="relative mt-1 text-[10px] text-slate-500">{t.gachaFlipHint}</span>
         </button>
 
         {/* Card Front (Pure White, Direct Jump to X) */}
@@ -483,7 +482,6 @@ function GachaFlipCard({
             rarity === 'SSR' ? 'animate-gacha-ssr gacha-shimmer-layer' : style.glow
           } bg-white text-left no-underline cursor-pointer group`}
         >
-          {/* Top Cover */}
           <div className={`relative w-full shrink-0 overflow-hidden ${isSingle ? 'h-32' : 'h-24'}`}>
             <div
               className="absolute inset-0"
@@ -509,7 +507,6 @@ function GachaFlipCard({
             )}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
 
-            {/* Rarity Badge */}
             <div className="absolute left-2 top-2 flex items-center gap-1">
               <span
                 className={`rounded-md px-1.5 py-0.5 font-mono-code text-[10px] font-black tracking-wide shadow-sm ${style.badgeBg}`}
@@ -523,7 +520,6 @@ function GachaFlipCard({
               )}
             </div>
 
-            {/* Favorite Button */}
             <button
               type="button"
               onClick={(e) => {
@@ -531,7 +527,7 @@ function GachaFlipCard({
                 e.stopPropagation();
                 onToggleFavorite(creator.uid);
               }}
-              aria-label="收藏"
+              aria-label={isFavorite ? t.favRemove : t.favAdd}
               className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
                 isFavorite
                   ? 'border-pink-400 bg-pink-500 text-white'
@@ -542,7 +538,6 @@ function GachaFlipCard({
             </button>
           </div>
 
-          {/* Body */}
           <div className="flex flex-1 flex-col bg-white px-3 pb-3">
             <div className="-mt-7 mb-2 flex items-end justify-between">
               <img
@@ -580,11 +575,11 @@ function GachaFlipCard({
 
             <div className="mt-auto flex items-center justify-between pt-2">
               <span className="text-[10px] font-semibold text-slate-500">
-                {creator.channel === 'women' ? '小姐姐' : '小哥哥'}
+                {creator.channel === 'women' ? t.genderWomen : t.genderMen}
                 {country ? ` · ${country.names[lang]}` : ''}
               </span>
               <span className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-600 group-hover:border-sky-300 group-hover:bg-sky-50">
-                <span>直达 X</span>
+                <span>{t.openX}</span>
                 <ExternalLink className="h-2.5 w-2.5" />
               </span>
             </div>

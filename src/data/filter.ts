@@ -139,9 +139,14 @@ export function computeChannelStats(items: Creator[]): ChannelStats {
 
 export function formatFollowers(count: number, lang: Lang): string {
   if (!Number.isFinite(count) || count <= 0) return '0';
-  if (lang === 'zh' || lang === 'ja' || lang === 'ko') {
+  if (lang === 'zh' || lang === 'ja') {
     if (count >= 100_000_000) return `${(count / 100_000_000).toFixed(2)}亿`;
     if (count >= 10_000) return `${(count / 10_000).toFixed(count >= 100_000 ? 1 : 2)}万`;
+    return count.toLocaleString();
+  }
+  if (lang === 'ko') {
+    if (count >= 100_000_000) return `${(count / 100_000_000).toFixed(2)}억`;
+    if (count >= 10_000) return `${(count / 10_000).toFixed(count >= 100_000 ? 1 : 2)}만`;
     return count.toLocaleString();
   }
   if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(2)}M`;

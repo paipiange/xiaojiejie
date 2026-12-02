@@ -20,7 +20,7 @@ export type SortKey =
   | 'recent';
 
 export type ViewMode = 'masonry' | 'compact' | 'list';
-export type Lang = 'zh' | 'en' | 'ja' | 'ko';
+export type Lang = 'zh' | 'en' | 'ko' | 'ja' | 'vi';
 export type Theme = 'oled' | 'light';
 
 export interface CreatorClicks {
