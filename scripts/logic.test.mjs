@@ -9,6 +9,7 @@ import {
   normalizeCreator,
   resolveMediaUrl,
 } from './normalize-lib.mjs';
+import { isExcludedHandle } from './excluded-handles.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, '..', 'public', 'data');
@@ -108,6 +109,7 @@ test('public/data files exist, match internal consistency, and pass media host w
   assert.ok(women.length > 0 && men.length > 0);
   assert.ok(women.every((c) => c.channel === 'women' && c.uid.startsWith('women:')));
   assert.ok(men.every((c) => c.channel === 'men' && c.uid.startsWith('men:')));
+  assert.ok([...women, ...men, ...head].every((c) => !isExcludedHandle(c.screenName)));
 
   const allowedMediaRe = /^(|https:\/\/pbs\.twimg\.com\/.+|\/assets\/women\/.+\.(jpg|jpeg|png|webp))$/i;
   for (const c of [...women, ...men, ...head]) {

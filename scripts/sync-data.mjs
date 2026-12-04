@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isExcludedHandle } from './excluded-handles.mjs';
 import { dedupeByUid, normalizeCreator } from './normalize-lib.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -76,7 +77,9 @@ async function main() {
   ]);
 
   const opts = { r2BaseUrl: R2_BASE_URL };
-  const baseWomen = womenRaw.map((r) => normalizeCreator(r, 'women', opts)).filter(Boolean);
+  const baseWomen = womenRaw
+    .map((r) => normalizeCreator(r, 'women', opts))
+    .filter((r) => r && !isExcludedHandle(r.screenName));
 
   // Merge regional expansion records without losing existing tags
   const byId = new Map();
@@ -86,7 +89,7 @@ async function main() {
   let mergedRegional = 0;
   for (const rawReg of regionalRaw) {
     const reg = normalizeCreator(rawReg, 'women', opts);
-    if (!reg) continue;
+    if (!reg || isExcludedHandle(reg.screenName)) continue;
     const existing = byId.get(reg.id);
     if (existing) {
       const tagSet = new Set([...existing.tags, ...reg.tags]);
